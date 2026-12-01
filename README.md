@@ -87,7 +87,7 @@ turkic-mwe eval-score check.csv        # precision with a 95% Wilson interval
 ```python
 from turkic_mwe.verify import ApertiumVerifier
 
-verifier = ApertiumVerifier.download(["tr"])     # Apertium analysers via TurkicNLP, once
+verifier = ApertiumVerifier.download(["tr"])  # Apertium analysers via TurkicNLP, once
 finder = Finder("tr", idioms, lexicon="headwords.txt", verifier=verifier)
 ```
 

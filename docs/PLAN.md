@@ -7,7 +7,7 @@ from turkic_mwe import Finder
 
 finder = Finder("az", ["göz atmaq", "ürəyi yarpaq kimi əsmək"])
 for hit in finder.find("Səhər o, qəzetlərə tələsik göz atdı."):
-    print(hit.expression, hit.spans)   # göz atmaq [(27, 30), (31, 35)]
+    print(hit.expression, hit.spans)  # göz atmaq [(27, 30), (31, 35)]
 ```
 
 Status (2026-12-01): M0–M5 built and tested locally (0.1.0.dev0); not published. See

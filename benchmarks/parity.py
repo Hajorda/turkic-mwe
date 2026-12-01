@@ -43,6 +43,7 @@ def old_az(sents: list[str]):
 
     def run(s: str) -> set[str]:
         return {pats[pid].key for pid, _ in corpus.find(corpus.az_clean(s), pats, index)}
+
     return keys, run
 
 
@@ -56,10 +57,11 @@ def old_uz(sents: list[str]):
 
     def run(s: str) -> set[str]:
         return {pats[pid].key for pid, _ in corpus.find(uz_clean(s), pats, index)}
+
     return keys, run
 
 
-TR_FORM_KEY: dict[str, str] = {}   # every spelling the old Turkish miner searched -> key
+TR_FORM_KEY: dict[str, str] = {}  # every spelling the old Turkish miner searched -> key
 
 
 def old_tr(sents: list[str]):
@@ -82,6 +84,7 @@ def old_tr(sents: list[str]):
 
     def run(s: str) -> set[str]:
         return {pats[pid].key for pid, *_ in corpus.find_in_doc(s, matcher)}
+
     return sorted(TR_FORM_KEY), run
 
 
@@ -97,14 +100,18 @@ def main() -> None:
     t0 = time.perf_counter()
     finder = Finder(a.lang, keys, lexicon=lexicon, min_letters=7 if a.lang != "tr" else 0)
     t_build = time.perf_counter() - t0
-    print(f"{a.lang}: {len(sents):,} sentences, {len(keys):,} expressions "
-          f"({len(finder.patterns):,} patterns, {len(finder.skipped):,} skipped); "
-          f"built in {t_build:.1f}s", flush=True)
+    print(
+        f"{a.lang}: {len(sents):,} sentences, {len(keys):,} expressions "
+        f"({len(finder.patterns):,} patterns, {len(finder.skipped):,} skipped); "
+        f"built in {t_build:.1f}s",
+        flush=True,
+    )
 
     t0 = time.perf_counter()
     old_res = [old(s) for s in sents]
     t_old = time.perf_counter() - t0
     t0 = time.perf_counter()
+
     def key_of(expr: str) -> str:
         return TR_FORM_KEY.get(expr, expr)
 
@@ -123,18 +130,29 @@ def main() -> None:
         for k in n - o:
             only_new[k] += 1
             if len(examples["new_only"]) < 25:
-                examples["new_only"].append({"expression": k, "sentence": s,
-                                             "hits": [h.matched for h in finder.find(s)
-                                                      if key_of(h.expression) == k]})
+                examples["new_only"].append(
+                    {
+                        "expression": k,
+                        "sentence": s,
+                        "hits": [h.matched for h in finder.find(s) if key_of(h.expression) == k],
+                    }
+                )
     report = {
-        "lang": a.lang, "sentences": len(sents), "expressions": len(keys),
+        "lang": a.lang,
+        "sentences": len(sents),
+        "expressions": len(keys),
         "skipped_by_new": len(finder.skipped),
         "skipped_reasons": dict(Counter(finder.skipped.values())),
-        "sentences_agree": agree, "agree_share": round(agree / len(sents), 4),
-        "hits_old": sum(map(len, old_res)), "hits_new": sum(map(len, new_res)),
-        "old_only": sum(only_old.values()), "new_only": sum(only_new.values()),
-        "seconds_old": round(t_old, 2), "seconds_new": round(t_new, 2),
-        "sentences_per_s_new": round(len(sents) / t_new), "examples": examples,
+        "sentences_agree": agree,
+        "agree_share": round(agree / len(sents), 4),
+        "hits_old": sum(map(len, old_res)),
+        "hits_new": sum(map(len, new_res)),
+        "old_only": sum(only_old.values()),
+        "new_only": sum(only_new.values()),
+        "seconds_old": round(t_old, 2),
+        "seconds_new": round(t_new, 2),
+        "sentences_per_s_new": round(len(sents) / t_new),
+        "examples": examples,
     }
     out = HERE / "out"
     out.mkdir(exist_ok=True)
