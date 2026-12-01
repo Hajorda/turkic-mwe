@@ -112,6 +112,11 @@ uv run ruff check && uv run mypy
 
 Adding a language: [CONTRIBUTING.md](CONTRIBUTING.md). Design and roadmap: [docs/PLAN.md](docs/PLAN.md).
 
+## Licence
+
+Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). The optional Apertium analysers are
+GPL-3.0 and are downloaded separately by TurkicNLP; they are not part of this package.
+
 Grew out of the matchers in [turkic-idioms](https://github.com/Hajorda/turkic-idioms)
 (SIGTURK 2027 shared task, Idioms and Conventional Expressions), which mined about 480,000
 example sentences with them.

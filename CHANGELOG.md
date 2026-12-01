@@ -6,6 +6,9 @@ versions follow [Semantic Versioning](https://semver.org/) (0.x: the API may sti
 ## [Unreleased]
 
 ### Added
+- Apache-2.0 licence (LICENSE, NOTICE) and package metadata.
+- Release workflow: a version tag builds, checks and publishes to PyPI by trusted
+  publishing (no stored tokens); TestPyPI can be tried first by hand.
 - `Finder(lang, expressions).find(text)`: inflection-aware matching for Turkish,
   Azerbaijani and Uzbek, with spans into the original text, sentence, gap, score and the
   rule behind each word; `find_iter`, `explain`, `skipped`.

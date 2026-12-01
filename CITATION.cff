@@ -4,6 +4,7 @@ title: "turkic-mwe: finding idioms and proverbs in inflected Turkic text"
 type: software
 authors:
   - name: "Hajorda"
+license: Apache-2.0
 repository-code: "https://github.com/Hajorda/turkic-mwe"
 version: "0.1.0.dev0"
 date-released: "2026-12-01"

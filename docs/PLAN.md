@@ -208,7 +208,7 @@ Total to 0.1.0 (tr, az, uz): about 7–9 working days, plus native checks.
 
 ## 8. Decisions needed from the owner
 
-- D1 Licence: Apache-2.0 (proposed) or MIT.
+- D1 Licence: **Apache-2.0** (decided 2026-12-01).
 - D2 Name: `turkic-mwe` (free on PyPI, 2026-12-01) or another.
 - D3 GitHub: public now, or private until 0.1.0.
 - D4 Open lexicon for Turkish roots: kaikki/Wiktionary (CC BY-SA, as data file) or user-supplied only.
