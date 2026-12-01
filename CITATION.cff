@@ -6,6 +6,6 @@ authors:
   - name: "Hajorda"
 license: Apache-2.0
 repository-code: "https://github.com/Hajorda/turkic-mwe"
-version: "0.1.0.dev0"
+version: "0.1.0"
 date-released: "2026-12-01"
 keywords: [turkic, idioms, proverbs, multiword expressions, turkish, azerbaijani, uzbek]

@@ -5,6 +5,11 @@ versions follow [Semantic Versioning](https://semver.org/) (0.x: the API may sti
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
+First release (alpha). Turkish, Azerbaijani and Uzbek; language packs not yet reviewed by
+native speakers (docs/quality.md).
+
 ### Added
 - `voice` option (default `"same"`): causative forms are refused as another idiom; passives
   always match. `--voice` on the CLI.

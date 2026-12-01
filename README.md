@@ -18,7 +18,7 @@ wrong ones (*gəlmək* in *gəlinlik*). This library knows each language's endin
 sound changes, so it finds the real forms and only those.
 
 **Languages:** Turkish (`tr`), Azerbaijani (`az`), Uzbek (`uz`). Kazakh and Uyghur are planned.
-**Status:** alpha (0.1.0.dev). API may still change. Measured quality: [docs/quality.md](docs/quality.md)
+**Status:** alpha (0.1.0). API may still change. Measured quality: [docs/quality.md](docs/quality.md)
 (Turkish recall on hand-annotated PARSEME idioms: 95.7%; native-speaker precision checks pending).
 
 ## Install
@@ -28,7 +28,6 @@ pip install turkic-mwe                 # pure Python, no dependencies
 pip install "turkic-mwe[apertium]"     # + optional morphology check (Linux, macOS)
 ```
 
-(Not on PyPI yet: install from a clone with `pip install .`)
 
 ## What it handles
 
