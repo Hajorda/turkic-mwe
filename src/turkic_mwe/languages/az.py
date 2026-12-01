@@ -188,6 +188,20 @@ def noun_bases(word: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+# How a verb ending may begin after a short stem (<= SHORT_VERB letters): tense, mood,
+# negation, voice, participles, converbs; y- after a vowel-final stem ('ye-yir').
+_VERB_START = re.compile(
+    r"^(?:$|[ıiuü]r|[aə]r|[ıiuü]b|[aə]c[aə][qk]|[aə]n|[aə]r[aə][qk]|[dt][ıiuü]|m[aə]|"
+    r"m[ıiuü]ş|s[aə]|y[ıiuü]r|y[ıiuü]b|y[aə]|[ıiuü]l|[ıiuü]n|d[ıiuü]r|t[ıiuü]r|[ıiuü]ş|"
+    r"[ıiuü]m|[ıiuü]z|q|k|t$|"
+    r"[aə]$|[aə]l[aə]r|[aə]s[ıi]|[aə]m|s[ıiuü]n|y[aə]l[ıi]|"  # optative, -sın, -ası, -yalı
+    r"[aə][qk]$|[aə]c[aə]|m[ıiuü]r)"  # 1pl optative, future (-acağam, -əcəm), -mır
+)
+# a noun made from the verb ('gəlinlik', 'satıcı'): not a form of the verb
+_VERB_DERIVED = re.compile(r"l[ıiuü][qk]|ç[ıiuü]$|ç[ıiuü]l")
+SHORT_VERB = 3
+
+
 class VerbRule(WordRule):
     def __init__(self, stem: str):
         self.stem = stem
@@ -197,14 +211,15 @@ class VerbRule(WordRule):
         return index_prefixes({self.stem})
 
     def matches(self, token: str) -> bool:
-        return (
-            token not in _NOT_VERB_FORMS
-            and token.startswith(self.stem)
-            and len(token) - len(self.stem) <= _MAX_VERB_SUFFIX.get(len(self.stem), 99)
-        )
+        if token in _NOT_VERB_FORMS or not token.startswith(self.stem):
+            return False
+        rest = token[len(self.stem) :]
+        if len(rest) > _MAX_VERB_SUFFIX.get(len(self.stem), 99) or _VERB_DERIVED.search(rest):
+            return False
+        return len(self.stem) > SHORT_VERB or bool(_VERB_START.match(rest))
 
     def describe(self) -> str:
-        return f"verb stem '{self.stem}' + ending"
+        return f"verb stem '{self.stem}' + verb ending"
 
 
 class NounRule(WordRule):

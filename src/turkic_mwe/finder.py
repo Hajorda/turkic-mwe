@@ -68,16 +68,23 @@ class Finder:
             for form in sorted(forms):
                 words: list[str] = []
                 slots: set[int] = set()
+                skipped_before: dict[int, int] = {}
                 for w in self._with_placeholders(self.language.key(form).split()):
                     if w == SLOT:
                         slots.add(len(words))
-                    else:
+                    elif self.language.skippable(w) and words:
+                        skipped_before[len(words)] = skipped_before.get(len(words), 0) + 1
+                    elif not self.language.skippable(w):
                         words.append(w)
+                if skipped_before and len(words) < 3:
+                    # 'bir o kadar' -> 'bir … kadar' would match almost anything
+                    reasons.append("a tiny word left out leaves too little")
+                    continue
                 compiled = self.language.compile(words, min_letters)
                 if compiled.rules is None:
                     reasons.append(compiled.reason)
                     continue
-                gaps = gaps_for(len(words), slots, max_gap)
+                gaps = gaps_for(len(words), slots, max_gap, skipped_before)
                 sig = (expression, tuple(words), gaps)
                 if sig not in seen:
                     seen.add(sig)
@@ -88,24 +95,17 @@ class Finder:
         self._matcher = Matcher(patterns)
 
     def _with_placeholders(self, words: list[str]) -> list[str]:
-        """'birinin kapısını çalmak' -> ['…', 'kapısını', 'çalmak'] (a leading/trailing
-        slot just disappears: the matcher needs no word there)."""
-        out: list[str] = []
-        i = 0
+        """'birinin kapısını çalmak' -> ['kapısını', 'çalmak']: a *leading* placeholder
+        ("someone's") is dropped, the matcher needs no word there. Placeholders inside an
+        expression stay literal: dropping them leaves too little ('dünya birinin olmak'
+        -> 'dünya … olmak' matched 'Dünya Şampiyonu olduğuna'; parity check, 2026-12-01)."""
         phrases = sorted(self.language.placeholders, key=len, reverse=True)
-        while i < len(words):
+        i = 0
+        while True:
             ph = next((p for p in phrases if tuple(words[i : i + len(p)]) == p), None)
-            if ph:
-                out.append(SLOT)
-                i += len(ph)
-            else:
-                out.append(words[i])
-                i += 1
-        while out and out[0] == SLOT:
-            out.pop(0)
-        while out and out[-1] == SLOT:
-            out.pop()
-        return out
+            if not ph or len(words) - i - len(ph) < 2:
+                return words[i:]
+            i += len(ph)
 
     def __repr__(self) -> str:
         return (

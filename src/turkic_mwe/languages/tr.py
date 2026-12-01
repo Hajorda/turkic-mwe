@@ -278,6 +278,9 @@ class Turkish(Language):
         s = re.sub(r"['’‘ʼʻ`´]", "", s)
         return " ".join(re.sub(r"[^\w…]", " ", s).split())
 
+    def skippable(self, word: str) -> bool:
+        return len(word) < 2
+
     def compile(self, words: list[str], min_letters: int = 0) -> Compiled:
         if len(words) < 2:
             return Compiled(None, "one word")

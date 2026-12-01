@@ -69,5 +69,10 @@ class Language(ABC):
         """WordRules for the words of one expression form (already keyed). Forms whose
         stems have fewer than `min_letters` letters in all are refused (too unspecific)."""
 
+    def skippable(self, word: str) -> bool:
+        """A word too small to match on its own (Turkish 'o', 'a'): left out of the pattern,
+        its position allows one more word in between instead of refusing the expression."""
+        return False
+
     def fold_word(self, word: str) -> str:
         return self.fold(word).text

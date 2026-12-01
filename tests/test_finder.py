@@ -107,3 +107,23 @@ def test_cli(tmp_path, capsys):
     assert '"judged": 0' in capsys.readouterr().out
     main(["languages"])
     assert "az\tAzerbaijani" in capsys.readouterr().out
+
+
+def test_tiny_words_become_gaps_instead_of_refusing_the_proverb():
+    f = Finder("tr", ["an beni bir kozla o da çürük çıksın"], lexicon=TR_LEXICON)
+    assert not f.skipped and "o" not in f.patterns[0].form.split()
+    (h,) = f.find("An beni bir kozla, o da çürük çıksın.")
+    assert h.matched.endswith("çıksın")
+
+
+def test_only_a_leading_placeholder_is_dropped():
+    f = Finder("tr", ["birinin kapısını çalmak", "dünya birinin olmak"], lexicon=TR_LEXICON)
+    forms = {p.expression: p.form for p in f.patterns}
+    assert forms["birinin kapısını çalmak"] == "kapısını çalmak"
+    assert forms["dünya birinin olmak"] == "dünya birinin olmak"   # stays literal
+    assert f.find("Alman, hakkıyla Dünya Şampiyonu olduğuna kaniydim.") == []
+
+
+def test_tiny_word_in_a_short_expression_is_refused():
+    f = Finder("tr", ["bir o kadar"], lexicon=TR_LEXICON)
+    assert f.skipped == {"bir o kadar": "a tiny word left out leaves too little"}

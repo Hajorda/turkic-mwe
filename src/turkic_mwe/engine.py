@@ -30,9 +30,20 @@ class Pattern:
     gaps: tuple[int, ...]  # gaps[k]: other words allowed before word k+1
 
 
-def gaps_for(n_words: int, slots_before: set[int], max_gap: int | None) -> tuple[int, ...]:
+def gaps_for(
+    n_words: int,
+    slots_before: set[int],
+    max_gap: int | None,
+    skipped_before: dict[int, int] | None = None,
+) -> tuple[int, ...]:
+    """Other words allowed before each word after the first: the base gap, a slot's gap where
+    the dictionary has '...', plus one per tiny word left out there (Turkish 'o', 'a')."""
     base = (1 if n_words == 2 else DEFAULT_GAP) if max_gap is None else max_gap
-    return tuple(max(base, SLOT_GAP) if k + 1 in slots_before else base for k in range(n_words - 1))
+    extra = skipped_before or {}
+    return tuple(
+        max(base, SLOT_GAP) if k + 1 in slots_before else base + extra.get(k + 1, 0)
+        for k in range(n_words - 1)
+    )
 
 
 def match_at(tokens: list[str], start: int, p: Pattern) -> list[int] | None:

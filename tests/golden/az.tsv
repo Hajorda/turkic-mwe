@@ -14,5 +14,7 @@ ol(ma)maq istəmək	Kimsə orada olmaq istəmirdi.	yes	olmaq istəmirdi	in-word 
 göz atmaq	Səhər o, qəzetlərə tələsik GÖZ ATDI.	yes	GÖZ ATDI	upper case
 göz atmaq	Ǝvvəl o, sənədə göz atdı.	yes	göz atdı	schwa stand-in in the sentence
 göz atmaq	Сәһәр о, гәзетләрә тәләсик ҝөз атды.	yes	ҝөз атды	Soviet-era Cyrillic input
-yuxusu gəlmək	Yuxusunda gəlinlik görən insan bunu xeyirə yozar.	known_error		verb stem gəl- inside gəlinlik (to fix: morphology check)
+yuxusu gəlmək	Yuxusunda gəlinlik görən insan bunu xeyirə yozar.	no		gəlinlik is a noun (fixed: short verb stems need a verb ending)
 xarabı çıxmaq	Cibindən bir ovuc xarab qəpik çıxarıb qoydu.	known_error		different idiom words, causative verb
+birinin başını yemək	Yerə, səcdəyə getdikdə isə başın yerə dəyməsi ilə.	no		yerə is not a form of yemək
+birinin başını yemək	O, dostunun başını yedi.	yes	başını yedi	placeholder birinin
