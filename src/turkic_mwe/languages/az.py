@@ -200,6 +200,13 @@ _VERB_START = re.compile(
 # a noun made from the verb ('gəlinlik', 'satıcı'): not a form of the verb
 _VERB_DERIVED = re.compile(r"l[ıiuü][qk]|ç[ıiuü]$|ç[ıiuü]l")
 SHORT_VERB = 3
+# voice / negation suffixes between an analyser's lemma and a dictionary verb stem
+_VOICE_NEG = re.compile(r"(?:[ıiuü]?[ln]|[ıiuü]?ş|d[ıiuü]r|t|[ıiuü]r|[aə]r|m[aə])+")
+
+
+def _kq(s: str) -> str:
+    """Compare q/k and ğ/g alike (an analyser may write 'ayak' for 'ayaq')."""
+    return s.replace("q", "k").replace("ğ", "g")
 
 
 class VerbRule(WordRule):
@@ -221,6 +228,18 @@ class VerbRule(WordRule):
     def describe(self) -> str:
         return f"verb stem '{self.stem}' + verb ending"
 
+    @property
+    def kind(self) -> str:
+        return "verb"
+
+    def lemma_ok(self, lemma: str) -> bool:
+        # analysers put voice and negation in tags ('tutul-' = tut<pass>, 'olma-' =
+        # ol<neg>): the stem may be the lemma plus such a suffix, never another verb
+        stem, lem = _kq(self.stem), _kq(lemma)
+        return stem == lem or (
+            stem.startswith(lem) and bool(_VOICE_NEG.fullmatch(stem[len(lem) :]))
+        )
+
 
 class NounRule(WordRule):
     def __init__(self, word: str):
@@ -238,6 +257,16 @@ class NounRule(WordRule):
 
     def describe(self) -> str:
         return f"noun '{'/'.join(self.bases)}' + noun endings"
+
+    @property
+    def kind(self) -> str:
+        return "noun"
+
+    def lemma_ok(self, lemma: str) -> bool:
+        # dictionary words are often inflected ('başını'): the lemma is a prefix of a base
+        lem = _kq(lemma)
+        forms = {lem, lem[:-1] + "g", lem[:-1] + "y"} if lem.endswith("k") else {lem}  # ayak~ayağ
+        return any(_kq(b).startswith(f) or f.startswith(_kq(b)) for b in self.bases for f in forms)
 
 
 class StemRule(WordRule):

@@ -64,7 +64,8 @@ def test_find_iter_streams():
 
 def test_verifier_changes_score_and_flag():
     class No:
-        def verify(self, lang, hit):
+        def verify(self, lang, hit, words):
+            assert [t for _, t in words] == ["göz", "atdı"]
             return False
 
     (h, _) = Finder("az", ["göz atmaq"], verifier=No()).find(SENT)
@@ -120,7 +121,7 @@ def test_only_a_leading_placeholder_is_dropped():
     f = Finder("tr", ["birinin kapısını çalmak", "dünya birinin olmak"], lexicon=TR_LEXICON)
     forms = {p.expression: p.form for p in f.patterns}
     assert forms["birinin kapısını çalmak"] == "kapısını çalmak"
-    assert forms["dünya birinin olmak"] == "dünya birinin olmak"   # stays literal
+    assert forms["dünya birinin olmak"] == "dünya birinin olmak"  # stays literal
     assert f.find("Alman, hakkıyla Dünya Şampiyonu olduğuna kaniydim.") == []
 
 

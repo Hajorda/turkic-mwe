@@ -75,6 +75,10 @@ _IRREGULAR_VERBS = {
     "dit": ["dit", "did"],
 }
 SHORT = 4
+# voice / negation / ability suffixes between an analyser's lemma and a dictionary stem
+_VOICE_NEG = re.compile(
+    r"(?:[ıiuü]?[ln]|[ıiuü]?ş|d[ıiuü]r|t[ıiuü]r|t|[ıiuü]r|[ae]r|m[ae]|[ae]m[ae]|y[ae]m[ae])+"
+)
 STRUCTURAL = {"nom", "i", "acc"}
 _PAST = re.compile(r"^[dt][ıiuü](?!r)")
 _AFTER_PAST = re.compile(
@@ -156,22 +160,35 @@ def split_root(word: str, lexicon: frozenset[str]) -> tuple[str, str, str] | Non
 
 class TurkishRule(WordRule):
     def __init__(self, stems: frozenset[str], kind: str, case: str):
-        self.stems, self.kind, self.case = stems, kind, case
+        self.stems, self._kind, self.case = stems, kind, case
+
+    @property
+    def kind(self) -> str:
+        return self._kind
 
     @property
     def prefixes(self) -> frozenset[str]:
         return index_prefixes(self.stems)
 
     def describe(self) -> str:
-        case = f", case {self.case}" if self.kind == "noun" and self.case != "nom" else ""
+        case = f", case {self.case}" if self._kind == "noun" and self.case != "nom" else ""
         return f"{self.kind} '{'/'.join(sorted(self.stems))}'{case}"
+
+    def lemma_ok(self, lemma: str) -> bool:
+        if self._kind == "verb":
+            # analysers keep voice/negation/ability in tags: 'getireme-' = getir<abil><neg>
+            return any(
+                s == lemma or (s.startswith(lemma) and bool(_VOICE_NEG.fullmatch(s[len(lemma) :])))
+                for s in self.stems
+            )
+        return any(s.startswith(lemma) or lemma.startswith(s) for s in self.stems)
 
     def matches(self, token: str) -> bool:
         for s in self.stems:
             if not token.startswith(s):
                 continue
             rest = token[len(s) :]
-            if self.kind == "noun":
+            if self._kind == "noun":
                 if rest and s[-1] in VOWELS and rest[0] in VOWELS:
                     continue
                 if rest and (_DERIVATION.match(rest) or not _NOUN_END.match(rest)):
@@ -182,17 +199,17 @@ class TurkishRule(WordRule):
                     return True
             elif not rest:
                 return True
-            if self.kind == "verb" and len(s) > SHORT:
+            if self._kind == "verb" and len(s) > SHORT:
                 return True
-            cons_ok = _CONS_OK_VERB if self.kind == "verb" else _CONS_OK_NOUN
+            cons_ok = _CONS_OK_VERB if self._kind == "verb" else _CONS_OK_NOUN
             if s[-1] not in VOWELS and rest[0] not in VOWELS and not cons_ok.match(rest):
                 continue
-            if self.kind == "verb" and _VERB_END.match(rest):
+            if self._kind == "verb" and _VERB_END.match(rest):
                 m = _PAST.match(rest)
                 if m and not _AFTER_PAST.match(rest[m.end() :]):
                     continue
                 return True
-            if self.kind == "noun" and _NOUN_END.match(rest):
+            if self._kind == "noun" and _NOUN_END.match(rest):
                 return True
         return False
 

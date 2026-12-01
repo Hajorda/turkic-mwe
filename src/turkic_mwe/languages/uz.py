@@ -177,6 +177,9 @@ class PrefixRule(WordRule):
     def describe(self) -> str:
         return f"stem '{self.stem}' + ending"
 
+    def lemma_ok(self, lemma: str) -> bool:
+        return lemma.startswith(self.stem) or self.stem.startswith(lemma)
+
 
 def word_rules(words: list[str]) -> tuple[list[WordRule], list[str]]:
     rules: list[WordRule] = []

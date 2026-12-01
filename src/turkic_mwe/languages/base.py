@@ -32,6 +32,15 @@ class WordRule(ABC):
     def describe(self) -> str:
         """Human-readable rule, for `Finder.explain` and `Hit.why`."""
 
+    @property
+    def kind(self) -> str:
+        """'verb', 'noun' or 'other' (used by a morphology check)."""
+        return "other"
+
+    def lemma_ok(self, lemma: str) -> bool:
+        """Could a morphological analyser's lemma belong to this word? (verify stage)"""
+        return True
+
     def signature(self) -> tuple[object, ...]:
         """Equal signatures = same rule (shared work in the matcher)."""
         return (type(self).__name__, self.describe())

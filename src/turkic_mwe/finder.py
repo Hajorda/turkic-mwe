@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import Protocol
 
@@ -12,6 +12,7 @@ from .engine import Matcher, Pattern, gaps_for
 from .fold import Folded
 from .hit import Hit
 from .languages import get_language
+from .languages.base import WordRule
 from .notation import SLOT, expand
 
 # sentence boundary: . ! ? … followed by whitespace, or a line break
@@ -22,7 +23,7 @@ GAP_PENALTY = 0.15
 class Verifier(Protocol):
     """Second-stage check of a candidate hit (see turkic_mwe.verify)."""
 
-    def verify(self, lang: str, hit: Hit) -> bool | None: ...
+    def verify(self, lang: str, hit: Hit, words: Sequence[tuple[WordRule, str]]) -> bool | None: ...
 
 
 class Finder:
@@ -175,13 +176,14 @@ class Finder:
                 toks[k].group().startswith(w) or w.startswith(toks[k].group())
                 for k, w in zip(idx, p.form.split(), strict=True)
             )
-            out.append((literal, self._verify(hit)))
+            words = [(r, text[x:y]) for r, (x, y) in zip(p.rules, spans, strict=True)]
+            out.append((literal, self._verify(hit, words)))
         return out
 
-    def _verify(self, hit: Hit) -> Hit:
+    def _verify(self, hit: Hit, words: list[tuple[WordRule, str]]) -> Hit:
         if self.verifier is None:
             return hit
-        ok = self.verifier.verify(self.lang, hit)
+        ok = self.verifier.verify(self.lang, hit, words)
         if ok is None:
             return hit
         score = max(hit.score, 0.9) if ok else round(hit.score * 0.2, 3)
