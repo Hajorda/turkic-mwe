@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.hypothesis/
+
+# Docs build
+site/
+
+# Local data and benchmarks output (never commit corpora)
+data/
+benchmarks/out/
+*.parquet
+*.jsonl.gz
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
