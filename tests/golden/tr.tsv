@@ -1,0 +1,11 @@
+# expression	sentence	expect	matched	note
+göz atmak	Kitaba şöyle bir göz attım.	yes	göz attım	
+ağız açmak	Annesi ağzını açıp konuştu.	yes	ağzını açıp	vowel drop ağız ~ ağz
+etekleri zil çalmak	Haberi duyunca etekleri zil çalıyordu!	yes	etekleri zil çalıyordu	
+el atmak	Bu işe el attı ve bitirdi.	yes	el attı	two-letter stem
+sonuç almak	Konuyu sonuca bağladı. Sonra aldı gitti.	no		never across sentences
+göz atmak	Göz bir şey çok uzun zaman sonra attı.	no		gap too large
+ortada olmak	Bu konu orta yerde kaldı ve oldu bitti.	no		case agreement: ortada needs a locative
+birinin kapısını çalmak	Komşunun kapısını çaldık.	yes	kapısını çaldık	placeholder birinin
+göz (veya gözünü) dikmek	Herkes onun malına gözünü dikti.	yes	gözünü dikti	notation alternative
+göz atmak	Gözlüğünü takıp ateş etti.	no		gözlük is not göz; ateş is not at-

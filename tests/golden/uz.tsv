@@ -1,0 +1,9 @@
+# expression	sentence	expect	matched	note
+koʻngliga tugmoq	U kecha onasining koʻngliga sekin tugib qoʻygan gapni aytdi.	yes	koʻngliga … tugib	gap shown as …
+koʻngliga tugmoq	Tugib qoʻyganini koʻngliga oldi.	no		order
+koʻngliga tugmoq	Koʻngliga bir ikki tugib.	no		gap too large
+ish chiqarmoq	Ishlab chiqarish hajmi oshdi.	no		ish stays whole: not ishlab
+koʻz tashlamoq	U kitobga ko`z tashladi.	yes	ko`z tashladi	backtick apostrophe
+koʻz tashlamoq	U kitobga ko'z tashladi.	yes	ko'z tashladi	ASCII apostrophe
+koʻz tashlamoq	У китобга кўз ташлади.	yes	кўз ташлади	Cyrillic input
+qoʻl ostida	Hammasi uning qo‘l ostida edi.	yes	qo‘l ostida	U+2018 apostrophe

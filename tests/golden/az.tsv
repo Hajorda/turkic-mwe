@@ -1,0 +1,18 @@
+# expression	sentence	expect	matched	note
+göz atmaq	Toplantıdan əvvəl sənədlərə qısaca göz atdım və çıxdım.	yes	göz atdım	past tense
+göz atmaq	Gözəl atlar qaçırdı.	no		göz is a whole word: not gözəl
+dil tapmaq	Onlar ortaq dil tapdılar.	yes	dil tapdılar	long verb ending
+ağzına daş basmaq	Haqqı danmaq, həqiqətin ağzına daş basmaq heç də insafdan deyil.	yes	ağzına daş basmaq	
+borc içində üzmək	Borclar içində üzən aktyor onları bağlaya bilmirdi.	yes	Borclar içində üzən	plural noun
+əli qalxmamaq	Bir cümlə belə yazmağa əlim qalxmadı.	yes	əlim qalxmadı	other person
+qəlbi yaralı	Ruhunda, qəlbində sağalmaz yaralar açılır.	no		yaralı is not yaralar
+sparta həyatı	Spartak: Həyatda çox günahlarım olub.	no		final vowel drop must not make sparta ~ spartak
+burnu böyümək	Hava burnunun deşiklərindən böyük təzyiqlə çıxır.	no		böyük is not a verb form
+üz çevirmək	Çətin günlərində bütün dostları ondan üz çevirdi.	yes	üz çevirdi	
+ol(ma)maq istəmək	Kimsə orada olmaq istəmirdi.	yes	olmaq istəmirdi	in-word optional letters
+ürəyi yarpaq kimi əsmək	Onun ürəyi yarpaq kimi əsirdi.	yes	ürəyi yarpaq kimi əsirdi	
+göz atmaq	Səhər o, qəzetlərə tələsik GÖZ ATDI.	yes	GÖZ ATDI	upper case
+göz atmaq	Ǝvvəl o, sənədə göz atdı.	yes	göz atdı	schwa stand-in in the sentence
+göz atmaq	Сәһәр о, гәзетләрә тәләсик ҝөз атды.	yes	ҝөз атды	Soviet-era Cyrillic input
+yuxusu gəlmək	Yuxusunda gəlinlik görən insan bunu xeyirə yozar.	known_error		verb stem gəl- inside gəlinlik (to fix: morphology check)
+xarabı çıxmaq	Cibindən bir ovuc xarab qəpik çıxarıb qoydu.	known_error		different idiom words, causative verb
