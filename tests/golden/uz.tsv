@@ -7,3 +7,16 @@ koʻz tashlamoq	U kitobga ko`z tashladi.	yes	ko`z tashladi	backtick apostrophe
 koʻz tashlamoq	U kitobga ko'z tashladi.	yes	ko'z tashladi	ASCII apostrophe
 koʻz tashlamoq	У китобга кўз ташлади.	yes	кўз ташлади	Cyrillic input
 qoʻl ostida	Hammasi uning qo‘l ostida edi.	yes	qo‘l ostida	U+2018 apostrophe
+xabar bermoq	Ular bizga xabar berishdi.	yes	xabar berishdi	
+javob bermoq	Savolga javob beradigan odam yo'q.	yes	javob beradigan	long verb ending
+yo'lga chiqmoq	Biz ertalab yo'lga chiqqanmiz.	yes	yo'lga chiqqanmiz	
+qarshi chiqmoq	U bu qarorga qarshi chiqdi.	yes	qarshi chiqdi	
+e'tibor bermoq	Siz bunga e'tibor beryapsizmi?	yes	e'tibor beryapsizmi	present -yap
+hisobga olmoq	Buni hisobga olmaganda hammasi yaxshi.	yes	hisobga olmaganda	
+uzib ulamoq	U ipni uzib ulash bilan band edi.	yes	uzib ulash	-sh after a vowel
+ko'ngli to'ldi	Uning ko'ngli to'ldi.	yes	ko'ngli to'ldi	
+aqlini yemoq	Aqlingiz yetsa, bu ishni qiling.	no		yet- is not ye-
+o'zini bosmoq	O'zingga boshqa ish top.	no		boshqa is not a form of bosmoq
+boshini yemoq	U boshini yerga egdi.	no		yerga is not a form of yemoq
+tilga kelmoq	Tilga tushgan kelinchak haqida gapirishdi.	no		kelinchak is a noun
+ko'zga ilmaslik	Bu ko'zga ko'rinmas illat edi.	no		illat is not ilmoq

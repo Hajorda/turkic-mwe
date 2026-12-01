@@ -232,6 +232,9 @@ class VerbRule(WordRule):
     def kind(self) -> str:
         return "verb"
 
+    def verb_stems(self) -> frozenset[str]:
+        return frozenset({self.stem})
+
     def lemma_ok(self, lemma: str) -> bool:
         # analysers put voice and negation in tags ('tutul-' = tut<pass>, 'olma-' =
         # ol<neg>): the stem may be the lemma plus such a suffix, never another verb
@@ -305,6 +308,7 @@ class Azerbaijani(Language):
     code = "az"
     name = "Azerbaijani"
     or_words = ("yaxud", "və ya", "ya da")
+    voice_change = re.compile(r"^[dt][ıiuü]r")  # causative -dır/-tır (+ -t after a vowel)
     placeholders = (
         *((("bir", w)) for w in ("şey", "şeyi", "şeyə", "şeydən", "şeyin", "şeylə")),
         *(

@@ -30,6 +30,7 @@ from .languages.base import WordRule
 
 APERTIUM_CODE = {"tr": "tur", "az": "aze", "uz": "uzb"}
 _PLAIN = str.maketrans({"â": "a", "î": "i", "û": "u"})
+_APOSTROPHES = str.maketrans({"ʻ": "'", "ʼ": "'", "’": "'", "‘": "'", "`": "'"})
 _MODEL_DIR_ENV = "TURKICNLP_MODEL_DIR"
 
 
@@ -51,7 +52,17 @@ def parse(analysis: str) -> tuple[str, frozenset[str]]:
     first = analysis.split("+", 1)[0]
     lemma, _, rest = first.partition("<")
     tags = frozenset(t.strip("<>") for t in ("<" + rest).split("<") if t.strip("<>"))
-    return lemma.lower(), tags
+    # one apostrophe form, as in the rules ('koʻz' -> "ko'z"; Uzbek analysers write ʻ / ʼ)
+    return lemma.lower().translate(_APOSTROPHES), tags
+
+
+def _voice_added(rule: WordRule, lemma: str, tags: frozenset[str]) -> bool:
+    """With voice="same": the reading is causative but the dictionary verb is the plain
+    lemma ('geçir' = geç<caus> for 'ele geçmek')."""
+    if not getattr(rule, "same_voice", False) or "caus" not in tags:
+        return False
+    plain = lemma.replace("q", "k")
+    return any(s.replace("q", "k") == plain for s in rule.verb_stems())
 
 
 class ApertiumVerifier:
@@ -107,7 +118,9 @@ class ApertiumVerifier:
             checked = True
             if rule.kind == "verb":  # needs a verb reading with the expected lemma
                 ok = any(
-                    ("v" in tags or "vaux" in tags) and rule.lemma_ok(lemma)
+                    ("v" in tags or "vaux" in tags)
+                    and rule.lemma_ok(lemma)
+                    and not _voice_added(rule, lemma, tags)
                     for lemma, tags in found
                 )
             else:  # a noun position may hold a participle ('açılmayan'): lemma only

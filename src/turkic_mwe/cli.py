@@ -35,7 +35,12 @@ def _finder(args: argparse.Namespace) -> Finder:
     if not exprs:
         sys.exit("give expressions with -e EXPR (repeatable) or --expressions FILE")
     f = Finder(
-        args.lang, exprs, lexicon=args.lexicon, max_gap=args.max_gap, min_letters=args.min_letters
+        args.lang,
+        exprs,
+        lexicon=args.lexicon,
+        max_gap=args.max_gap,
+        min_letters=args.min_letters,
+        voice=args.voice,
     )
     if f.skipped:
         print(
@@ -52,6 +57,12 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--lexicon", help="Turkish headword list (one word per line)")
     p.add_argument("--max-gap", type=int)
     p.add_argument("--min-letters", type=int, default=5)
+    p.add_argument(
+        "--voice",
+        choices=["same", "any"],
+        default="same",
+        help="same: refuse causative forms (default); any: allow them",
+    )
 
 
 def main(argv: list[str] | None = None) -> None:

@@ -236,6 +236,10 @@ Total to 0.1.0 (tr, az, uz): about 7–9 working days, plus native checks.
 - **Docs site (mkdocs):** deferred; the README, docs/quality.md and CONTRIBUTING.md cover
   the content for now.
 
+- **Measured follow-ups (same day):** Turkish recall on PARSEME (95.7%), Uzbek verb rule,
+  causative-only `voice="same"` default (a passive-refusing first version removed mostly
+  correct hits), Turkish without a word list (same recall), Uzbek verifier (apostrophe fix).
+
 Milestones: M0 ✅ M1 ✅ M2 ✅ (Turkish lexicon is injected, TDK not bundled) M3 ✅ M4 ✅
 (measured) M5 ✅ locally (wheel builds, installs clean, tests pass on 3.10–3.13; PyPI and
 GitHub wait for D1–D3). M6 (turkic-idioms uses the library) and M7 (kk, ug) not started.

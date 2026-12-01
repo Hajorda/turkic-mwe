@@ -9,3 +9,15 @@ ortada olmak	Bu konu orta yerde kaldı ve oldu bitti.	no		case agreement: ortada
 birinin kapısını çalmak	Komşunun kapısını çaldık.	yes	kapısını çaldık	placeholder birinin
 göz (veya gözünü) dikmek	Herkes onun malına gözünü dikti.	yes	gözünü dikti	notation alternative
 göz atmak	Gözlüğünü takıp ateş etti.	no		gözlük is not göz; ateş is not at-
+izin vermek	Annesi dışarı çıkmasına izin vermiyor.	yes	izin vermiyor	negative present
+son vermek	Bu tartışmaya artık son versinler.	yes	son versinler	imperative -sin
+farkına varmak	Hatanın farkına vardıklarında çok geçti.	yes	farkına vardıklarında	participle -dık
+ortaya çıkmak	Gerçek ortaya çıktıktan sonra herkes sustu.	yes	ortaya çıktıktan	participle -dık + -tan
+göze almak	Bu riski göze alamıyorum.	yes	göze alamıyorum	negative ability
+kumar oynamak	Amcası her akşam kumar oynuyor.	yes	kumar oynuyor	final vowel lost before -yor
+ele geçmek	Düşman sonunda şehri ele geçirdi.	known_error		-ir causative looks like the aorist; the verifier (caus tag) refuses it
+taş atmak	Çocuklara taş attırdı.	no		causative -tır refused (voice=same)
+dikkat etmek	Bu konuya özellikle dikkat edildi.	yes	dikkat edildi	passive is still the idiom
+yön vermek	Bu karar ülkeye yön verici bir adımdı.	no		verici is an agent noun
+hesap vermek	Onlar da gelsin hesap versinler.	yes	hesap versinler	
+satın almak	Satın aldıkları evi sattılar.	yes	Satın aldıkları	

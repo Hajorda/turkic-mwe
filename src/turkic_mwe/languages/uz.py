@@ -181,6 +181,44 @@ class PrefixRule(WordRule):
         return lemma.startswith(self.stem) or self.stem.startswith(lemma)
 
 
+# How a verb ending may begin after a short stem (<= SHORT_VERB letters): past -di/-ti
+# (-dim, -ding, -dik, -dilar), participles -gan/-kan/-qan, converbs -ib/-b, -gach,
+# -guncha, present -a/-y + person (-adi, -aman, -ayotgan, -adigan), conditional -sa,
+# negation -ma/-mas/-mang, verbal noun -ish, imperative -sin/-ing/-gin, voice -il/-in/-dir
+# /-tir/-kaz/-giz, future -moqchi, -moqda. Not: 'boshqa' (bos-), 'bilan' (bil-), 'oldin'
+# (ol-), adjectives/nouns made from verbs ('ochiq', 'soliq', 'o'quvchi').
+_VERB_START = re.compile(
+    r"^(?:$|[dt]i(?:$|m|ng|k|lar|r)|[gkq][ao]n|[gkq]ach|[gkq]uncha|[gkq]ani|[gkq]in|[gkq]il|"
+    r"yap|moq|[ay]di(?:$|gan|lar|m|ng|k|r)|a$|a[dmsy]|y$|y[ad]|ib|b$|sa|ma|mang|ar|r$|ish|sin|ing|il|in|dir|tir|"
+    r"kaz|giz|gaz|t$|ayotgan|yotgan|sh(?:$|[ia]|d|g|l|m|n))"  # -sh after a vowel: 'ula-sh'
+)
+_VERB_DERIVED = re.compile(r"^(?:iq|uq|uv(?:chi)?|chi|lik|qa$|inchak|[gkq]azma|[gkq]ich)")
+SHORT_VERB = 3
+_MAX_VERB_SUFFIX = {2: 7, 3: 8, 4: 9}
+
+
+class VerbRule(PrefixRule):
+    """A verb stem: short stems need a real verb ending (see _VERB_START)."""
+
+    def matches(self, token: str) -> bool:
+        if not token.startswith(self.stem):
+            return False
+        rest = token[len(self.stem) :]
+        if len(rest) > _MAX_VERB_SUFFIX.get(len(self.stem), 99) or _VERB_DERIVED.match(rest):
+            return False
+        return len(self.stem) > SHORT_VERB or bool(_VERB_START.match(rest))
+
+    def describe(self) -> str:
+        return f"verb stem '{self.stem}' + verb ending"
+
+    @property
+    def kind(self) -> str:
+        return "verb"
+
+    def verb_stems(self) -> frozenset[str]:
+        return frozenset({self.stem})
+
+
 def word_rules(words: list[str]) -> tuple[list[WordRule], list[str]]:
     rules: list[WordRule] = []
     bare: list[str] = []
@@ -188,10 +226,10 @@ def word_rules(words: list[str]) -> tuple[list[WordRule], list[str]]:
         end = next((e for e in _VERB_ENDINGS if w.endswith(e) and len(w) - len(e) >= 2), None)
         if end:
             stem = w[: -len(end)]
-            rules.append(PrefixRule(stem))
+            rules.append(VerbRule(stem))
         elif i == len(words) - 1 and i > 0 and w.endswith(("di", "ti")) and len(w) >= 5:
             stem = w[:-2]
-            rules.append(PrefixRule(stem))
+            rules.append(VerbRule(stem))
         elif len(w) <= 4:
             stem = w
             rules.append(WholeRule(w))
@@ -206,6 +244,7 @@ class Uzbek(Language):
     code = "uz"
     name = "Uzbek"
     or_words = ("yoki",)
+    voice_change = re.compile(r"^(?:[dt]ir|[gk]iz|[gkq]az)")  # causatives (+ -t after a vowel)
     placeholders = (
         *((("biror", w)) for w in ("narsa", "narsani", "narsaga", "narsadan")),
         *(
@@ -223,7 +262,7 @@ class Uzbek(Language):
             )
         ),
     )
-    token_re = re.compile(r"[\w']+")
+    token_re = re.compile(r"\w(?:[\w']*\w)?")  # an apostrophe only inside a word, not a quote mark
 
     def fold(self, text: str) -> Folded:
         return fold(text, _Fold(text))

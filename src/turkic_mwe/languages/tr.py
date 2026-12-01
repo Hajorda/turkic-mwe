@@ -50,7 +50,8 @@ _VERB_END = re.compile(
     r"[dt][ıiuü]|[dt][ıiuü]ğ|[ae]bil|[ae]m[ae]|s[ae]|[ae]l[ıi]m|[ıiuü]n|[ıiuü]l|t[ıiuü]r|"
     r"d[ıiuü]r|[ıiuü]p|[ae]r[ae]k|[ıiuü]nc[ae]|m[ae]d[ae]n|m[ae]k|m[ae]s[ıi]|m[ae]y|"
     r"[ae]n|y[ae]n|y[ae]|y[ıiuü]p|y[ae]r[ae]k|y[ıiuü]nc[ae]|y[ae]c[ae]|y[ae]bil|"
-    r"m[ae]l[ıi]|m[ae]kt[ae]|[ae]yım|[ae]sı|t|r|n|l"
+    r"m[ae]l[ıi]|m[ae]kt[ae]|[ae]yım|[ae]sı|t|r|n|l|"
+    r"m[ıiuü]yor|s[ıiuü]n|[ae]m[ıiuü]yor|y[ae]m[ıiuü]yor|y[ae]m[ae]"  # vermiyor, versin, alamıyor
     r")"
 )
 _NOUN_END = re.compile(
@@ -81,15 +82,16 @@ _VOICE_NEG = re.compile(
 )
 STRUCTURAL = {"nom", "i", "acc"}
 _PAST = re.compile(r"^[dt][ıiuü](?!r)")
+_YOR = re.compile(r"^[ıiuü]yor")
 _AFTER_PAST = re.compile(
-    r"^(?:|m|n|k|n[ıiuü]z|m[ıiuü]z|l[ae]r|ğ.*|r|r[ıiuü]|ys[ae].*|s[ae].*|"
-    r"m[ıiuü].*|y[ıiuü]z|n[ıiuü]z.*|l[ae]r.*|kç[ae])$"
+    r"^(?:|m|n|k.*|n[ıiuü]z|m[ıiuü]z|l[ae]r|ğ.*|r|r[ıiuü]|ys[ae].*|s[ae].*|"
+    r"m[ıiuü].*|y[ıiuü]z|n[ıiuü]z.*|l[ae]r.*)$"  # k.*: participle -dık (verdikleri, aldıktan)
 )
 _DERIVATION = re.compile(
     r"^(?:l[ae]n|l[ae]ş|l[ıiuü]k|l[ae]t|[cç][ıiuü]|s[ae]l|s[ae]|"
     r"ms[ıi]|[ıiuü]ms[ıi]|c[ae]ğ[ıi]z|c[ıi]k|ç[ıi]k|[ıiuü]mtırak)"
 )
-_CONS_OK_VERB = re.compile(r"^(?:[dt][ıiuü]|m[ae]|m[ıiuü]ş|s[ae]|t[ıiuü]r)")
+_CONS_OK_VERB = re.compile(r"^(?:[dt][ıiuü]|m[ae]|m[ıiuü]ş|m[ıiuü]yor|s[ae]|s[ıiuü]n|t[ıiuü]r)")
 _CONS_OK_NOUN = re.compile(
     r"^(?:[dt][ae]|l[ae]r|l[ıiuü]|l[ae]$|s[ıiuü]z|ç[ae]|c[ae]|"
     r"[dt][ıiuü]r)"
@@ -159,20 +161,28 @@ def split_root(word: str, lexicon: frozenset[str]) -> tuple[str, str, str] | Non
 
 
 class TurkishRule(WordRule):
-    def __init__(self, stems: frozenset[str], kind: str, case: str):
+    def __init__(
+        self, stems: frozenset[str], kind: str, case: str, yor_stems: frozenset[str] = frozenset()
+    ):
         self.stems, self._kind, self.case = stems, kind, case
+        # a verb's final a/e drops before -(I)yor: oyna- -> oynuyor, anla- -> anlıyor
+        self.yor_stems = yor_stems
 
     @property
     def kind(self) -> str:
         return self._kind
 
+    def verb_stems(self) -> frozenset[str]:
+        return self.stems | self.yor_stems if self._kind == "verb" else frozenset()
+
     @property
     def prefixes(self) -> frozenset[str]:
-        return index_prefixes(self.stems)
+        return index_prefixes(self.stems | self.yor_stems)
 
     def describe(self) -> str:
         case = f", case {self.case}" if self._kind == "noun" and self.case != "nom" else ""
-        return f"{self.kind} '{'/'.join(sorted(self.stems))}'{case}"
+        yor = f" (+{'/'.join(sorted(self.yor_stems))}-Iyor)" if self.yor_stems else ""
+        return f"{self.kind} '{'/'.join(sorted(self.stems))}'{yor}{case}"
 
     def lemma_ok(self, lemma: str) -> bool:
         if self._kind == "verb":
@@ -184,6 +194,8 @@ class TurkishRule(WordRule):
         return any(s.startswith(lemma) or lemma.startswith(s) for s in self.stems)
 
     def matches(self, token: str) -> bool:
+        if any(token.startswith(y) and _YOR.match(token[len(y) :]) for y in self.yor_stems):
+            return True
         for s in self.stems:
             if not token.startswith(s):
                 continue
@@ -218,7 +230,13 @@ def word_rule(word: str, is_last: bool, lexicon: frozenset[str]) -> TurkishRule 
     w = word
     if is_last and w.endswith(("mak", "mek")) and len(w) > 4:
         stem = w[:-3]
-        return TurkishRule(frozenset(_IRREGULAR_VERBS.get(stem, [stem])), "verb", "any")
+        vstems = frozenset(_IRREGULAR_VERBS.get(stem, [stem]))
+        yor = (
+            frozenset({stem[:-1]})
+            if len(stem) >= 3 and stem[-1] in "ae" and stem not in _IRREGULAR_VERBS
+            else frozenset()
+        )
+        return TurkishRule(vstems, "verb", "any", yor)
     if w in lexicon or not lexicon:
         stems, case = _noun_stems(w), "nom"
         if not lexicon:
@@ -263,6 +281,7 @@ class Turkish(Language):
     code = "tr"
     name = "Turkish"
     or_words = ("veya", "ya da")
+    voice_change = re.compile(r"^[dt][ıiuü]r")  # causative -DIr/-tIr (+ -t after a vowel)
     placeholders = (
         *((("bir", w)) for w in ("şey", "şeyi", "şeye", "şeyden", "şeyin", "şeyle")),
         *(

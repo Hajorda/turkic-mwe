@@ -18,3 +18,9 @@ yuxusu gəlmək	Yuxusunda gəlinlik görən insan bunu xeyirə yozar.	no		gəlin
 xarabı çıxmaq	Cibindən bir ovuc xarab qəpik çıxarıb qoydu.	known_error		different idiom words, causative verb
 birinin başını yemək	Yerə, səcdəyə getdikdə isə başın yerə dəyməsi ilə.	no		yerə is not a form of yemək
 birinin başını yemək	O, dostunun başını yedi.	yes	başını yedi	placeholder birinin
+könlünü almaq	Dostunun könlünü aldı.	yes	könlünü aldı	
+başı qarışmaq	Uşaq oyuncaqla başını qarışdırdı.	no		causative refused (voice=same)
+qulaq asmaq	O, böyüklərin sözünə qulaq asmırdı.	yes	qulaq asmırdı	negative present -mır
+qabağa düşmək	Mən də qabağa düşəcəm.	yes	qabağa düşəcəm	colloquial future -əcəm
+bir daşla iki quş vurmaq	Bu qərarla bir daşla iki quş vurulur.	yes	bir daşla iki quş vurulur	passive allowed
+arada qalmaq	Problemi aradan qaldırmaq lazımdır.	no		qaldır- is another verb

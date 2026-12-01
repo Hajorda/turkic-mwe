@@ -34,3 +34,35 @@ def test_cyrillic_lookalikes_inside_latin_words():
 
 def test_key_keeps_word_apostrophes_drops_quotes():
     assert UZ.key("'Koʻz tashlamoq'") == "ko'z tashlamoq"
+
+
+def test_short_verb_stems_need_a_verb_ending():
+    from turkic_mwe.languages.uz import VerbRule
+
+    for stem, token in [
+        ("ol", "olib"),
+        ("ber", "beradigan"),
+        ("kel", "kelayotgan"),
+        ("ula", "ulash"),
+        ("ket", "ketdim"),
+        ("ber", "bering"),
+    ]:
+        assert VerbRule(stem).matches(token), token
+    for stem, token in [
+        ("bos", "boshqa"),
+        ("bil", "bilan"),
+        ("och", "ochiq"),
+        ("ol", "oldin"),
+        ("kel", "kelinchak"),
+        ("ko'r", "ko'rgazma"),
+    ]:
+        assert not VerbRule(stem).matches(token), token
+
+
+def test_quote_marks_are_not_part_of_words():
+    from turkic_mwe import Finder
+
+    f = Finder("uz", ["achchiqni achchiq kesar"])
+    assert (
+        f.find("‘Achchiqni achchiq kesadi’ degan maqol.")[0].matched == "Achchiqni achchiq kesadi"
+    )

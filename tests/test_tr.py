@@ -126,3 +126,24 @@ def test_indexed_matcher_equals_reference():
         if (idx := match_at(words, i, p))
     }
     assert slow and {(pid, tuple(idx)) for pid, idx in Matcher(pats).find(words)} == slow
+
+
+@pytest.mark.parametrize(
+    ("word", "token", "expected"),
+    [
+        ("vermek", "vermiyor", True),
+        ("vermek", "versinler", True),
+        ("vermek", "verdiklerini", True),
+        ("almak", "aldıktan", True),
+        ("almak", "alamıyor", True),
+        ("oynamak", "oynuyor", True),
+        ("sağlamak", "sağlıyor", True),
+        ("anlamak", "anlıyorum", True),
+        ("oynamak", "oynak", False),
+        ("almak", "altındaki", False),
+        ("almak", "alıcı", False),
+    ],
+)
+def test_verb_endings_found_by_parseme_recall(word, token, expected):
+    rule = word_rule(word, True, LEX)
+    assert rule is not None and rule.matches(token) is expected

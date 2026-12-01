@@ -18,7 +18,8 @@ wrong ones (*gəlmək* in *gəlinlik*). This library knows each language's endin
 sound changes, so it finds the real forms and only those.
 
 **Languages:** Turkish (`tr`), Azerbaijani (`az`), Uzbek (`uz`). Kazakh and Uyghur are planned.
-**Status:** alpha (0.1.0.dev). API may still change. Measured quality: [docs/quality.md](docs/quality.md).
+**Status:** alpha (0.1.0.dev). API may still change. Measured quality: [docs/quality.md](docs/quality.md)
+(Turkish recall on hand-annotated PARSEME idioms: 95.7%; native-speaker precision checks pending).
 
 ## Install
 
@@ -38,6 +39,7 @@ pip install "turkic-mwe[apertium]"     # + optional morphology check (Linux, mac
 | Words in between | *etekleri zil çalmak* ~ *Etekleri adeta zil çalıyordu* (shown as `Etekleri … zil çalıyordu`) |
 | Look-alikes kept out | *göz* ≠ *gözlük*; *at-* ≠ *ateş*, *atlet*; *gəl-* ≠ *gəlinlik*; *ye-* ≠ *yerə* |
 | Case agreement (tr) | *ortada olmak* needs *ortada*, not *orta* |
+| Voice | causatives are another idiom and are refused by default (*taş atmak* ≠ *taş attırdı*; `voice="any"` allows them); passives match (*dikkat edildi*) |
 | Dictionary notation | `göz (veya gözünü) dikmek`, `ol(ma)maq`, `birinin ... çalmak`, `bad olmoq/ bad yemoq` |
 | Placeholders | *birinin kapısını çalmak* finds *Komşunun kapısını çaldık* |
 | Spelling and script | Turkic İ/ı; ǝ/ä for ə; Cyrillic look-alikes in Latin words; Uzbek ʻ ʼ ’ ‘ ' \` all the same; Cyrillic Uzbek and Azerbaijani input (spans still point into your text) |
@@ -70,7 +72,8 @@ Finder("tr", idioms, lexicon="headwords.txt")
 export TURKIC_MWE_TR_LEXICON=/path/to/headwords.txt
 ```
 
-Without it a suffix heuristic is used, and a warning says so.
+Without it a suffix heuristic is used, and a warning says so. Measured: recall on PARSEME is
+the same either way (95.6% vs 95.7%); on web text the list finds ~7% more hits.
 
 ## Command line
 
@@ -92,8 +95,8 @@ finder = Finder("tr", idioms, lexicon="headwords.txt", verifier=verifier)
 ```
 
 Rejected hits get `verified=False` and a low score; nothing is removed, so you decide. On
-Turkish it removes about 3% of hits that are false and loses about 1% that are correct; on
-Azerbaijani the analyser is too small to help (numbers: [docs/quality.md](docs/quality.md)).
+Turkish and Uzbek about 22 of 30 sampled rejections were right; on Azerbaijani the analyser
+is too small to help (numbers: [docs/quality.md](docs/quality.md)).
 The analysers are GPL-3.0 and are downloaded separately; this library does not include them.
 
 ## Measuring quality on your data

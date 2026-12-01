@@ -128,3 +128,37 @@ def test_only_a_leading_placeholder_is_dropped():
 def test_tiny_word_in_a_short_expression_is_refused():
     f = Finder("tr", ["bir o kadar"], lexicon=TR_LEXICON)
     assert f.skipped == {"bir o kadar": "a tiny word left out leaves too little"}
+
+
+def test_voice_same_refuses_causatives_but_not_passives():
+    text = "Taşı attırdı. Çocuklar taş attılar. Konuya dikkat edildi."
+    exprs = ["taş atmak", "dikkat etmek"]
+    same = Finder("tr", exprs, lexicon=TR_LEXICON)  # default voice="same"
+    assert [h.matched for h in same.find(text)] == ["taş attılar", "dikkat edildi"]
+    anyv = Finder("tr", exprs, lexicon=TR_LEXICON, voice="any")
+    assert [h.matched for h in anyv.find(text)] == ["Taşı attırdı", "taş attılar", "dikkat edildi"]
+    assert "same voice" in same.explain("taş atmak", "attırdı")
+    with pytest.raises(ValueError, match="voice"):
+        Finder("tr", exprs, lexicon=TR_LEXICON, voice="other")
+
+
+def test_cli_voice_option(tmp_path, capsys):
+    corpus = tmp_path / "c.txt"
+    corpus.write_text("Taşı attırdı.\n", "utf-8")
+    main(["find", "--lang", "tr", "-e", "taş atmak", "--lexicon", str(TR_LEXICON), str(corpus)])
+    assert capsys.readouterr().out == ""
+    main(
+        [
+            "find",
+            "--lang",
+            "tr",
+            "-e",
+            "taş atmak",
+            "--lexicon",
+            str(TR_LEXICON),
+            "--voice",
+            "any",
+            str(corpus),
+        ]
+    )
+    assert "attırdı" in capsys.readouterr().out
