@@ -14,8 +14,8 @@ first (goals, non-goals, design, milestones, decisions still open).
   ruff (line length 100) and mypy --strict must pass.
 - Core is pure Python with no runtime dependencies; optional features are extras
   (`[apertium]`). No network access at import or find time.
-- Rule packs are per language under `rules/` and `normalize/`; adding a language must not
-  change another language's results (golden tests prove it).
+- One module per language under `languages/` (text folding + rules); adding a language
+  must not change another language's results (golden tests prove it).
 - Never ship copyrighted data (e.g. TDK). Bundled data is ours or open with its licence
   recorded in `src/turkic_mwe/data/LICENSES.md`. Apertium data (GPL) is never vendored.
 

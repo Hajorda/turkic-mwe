@@ -10,7 +10,8 @@ for hit in finder.find("Səhər o, qəzetlərə tələsik göz atdı."):
     print(hit.expression, hit.spans)   # göz atmaq [(27, 30), (31, 35)]
 ```
 
-Status: plan (2026-12-01). Origin: the matchers built in
+Status (2026-12-01): M0–M5 built and tested locally (0.1.0.dev0); not published. See
+§9 for what changed from this plan and docs/quality.md for measurements. Origin: the matchers built in
 [turkic-idioms](https://github.com/Hajorda/turkic-idioms) for SIGTURK 2027 T2 (Turkish,
 Azerbaijani, Uzbek), where they mined ~480k usage sentences from FineWeb-2.
 
@@ -212,3 +213,29 @@ Total to 0.1.0 (tr, az, uz): about 7–9 working days, plus native checks.
 - D3 GitHub: public now, or private until 0.1.0.
 - D4 Open lexicon for Turkish roots: kaikki/Wiktionary (CC BY-SA, as data file) or user-supplied only.
 - D5 Who checks golden tests per language (native speakers).
+
+## 9. Build log: what changed from the plan (2026-12-01)
+
+- **Layout:** one module per language (`languages/<lang>.py`) holds both its text folding
+  and its rules, instead of separate `normalize/` and `rules/` folders: the two halves are
+  small and always change together.
+- **Offsets:** folding works per grapheme cluster and records the original span of every
+  output character, so spans stay exact through NFD input, apostrophe removal and Cyrillic
+  -> Latin conversion (property-tested).
+- **Placeholders:** only a *leading* placeholder (*birinin*, *birovning*) becomes free;
+  inside an expression it stays literal (the parity check showed *dünya birinin olmak* ->
+  "dünya … olmak" matching *Dünya Şampiyonu olduğuna*).
+- **Specificity:** turkic-idioms refused expressions with fewer than 7 stem letters, so it
+  never mined *göz atmaq*. Here it is a parameter (`min_letters`, default 5).
+- **Azerbaijani short verbs:** stems of ≤ 3 letters need a real verb ending; verb-derived
+  nouns are rejected. This removed the old miner's main false-match class (*gəlinlik*).
+- **Tiny words:** Turkish one-letter words (*o*, *a*) inside proverbs become an allowed gap
+  instead of refusing the proverb (only with 3+ real words left).
+- **Verifier:** built and measured; useful as an opt-in for Turkish, not for Azerbaijani
+  (analyser coverage). Uzbek not measured.
+- **Docs site (mkdocs):** deferred; the README, docs/quality.md and CONTRIBUTING.md cover
+  the content for now.
+
+Milestones: M0 ✅ M1 ✅ M2 ✅ (Turkish lexicon is injected, TDK not bundled) M3 ✅ M4 ✅
+(measured) M5 ✅ locally (wheel builds, installs clean, tests pass on 3.10–3.13; PyPI and
+GitHub wait for D1–D3). M6 (turkic-idioms uses the library) and M7 (kk, ug) not started.

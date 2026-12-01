@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use turkic-mwe, please cite it as below."
+title: "turkic-mwe: finding idioms and proverbs in inflected Turkic text"
+type: software
+authors:
+  - name: "Hajorda"
+repository-code: "https://github.com/Hajorda/turkic-mwe"
+version: "0.1.0.dev0"
+date-released: "2026-12-01"
+keywords: [turkic, idioms, proverbs, multiword expressions, turkish, azerbaijani, uzbek]
