@@ -20,3 +20,7 @@ o'zini bosmoq	O'zingga boshqa ish top.	no		boshqa is not a form of bosmoq
 boshini yemoq	U boshini yerga egdi.	no		yerga is not a form of yemoq
 tilga kelmoq	Tilga tushgan kelinchak haqida gapirishdi.	no		kelinchak is a noun
 ko'zga ilmaslik	Bu ko'zga ko'rinmas illat edi.	no		illat is not ilmoq
+kitob o'qimoq	Kitobxon o'qidi.	no		a longer word, not 'kitob'
+yurak urmoq	Yuradi urdi.	no		'yura-' is not 'yurak'
+bosh qotirmoq	Boshqa qotirdi.	no		'boshqa' is another word
+yurak urmoq	Yuragi urdi.	yes	Yuragi urdi	possessive

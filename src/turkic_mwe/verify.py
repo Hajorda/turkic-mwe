@@ -9,7 +9,8 @@ For every matched word whose analyses are known, the analyser must agree with th
 a verb word needs a verb reading with the expected lemma (*verici* is a noun, not *ver-*;
 *qalxmaz* is *qalx-*, not *qal-*), a noun word a lemma compatible with its stem. If an
 analysed word disagrees, the hit is rejected (False); if every analysed word agrees, it is
-confirmed (True); if the analyser knows none of the words, there is no verdict (None).
+confirmed (True; only the words the analyser knows are checked, so a hit can be confirmed
+by one word); if the analyser knows none of the words, there is no verdict (None).
 
 The analysers are Apertium's finite-state transducers, distributed by TurkicNLP
 (GPL-3.0-or-later). They are never bundled with this library; their coverage differs by
@@ -21,7 +22,6 @@ from __future__ import annotations
 
 import os
 from collections.abc import Sequence
-from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -71,6 +71,7 @@ class ApertiumVerifier:
     def __init__(self, model_dir: str | Path | None = None):
         self.model_dir = Path(model_dir) if model_dir else None
         self._fst: dict[str, Any] = {}
+        self._cache: dict[tuple[str, str], tuple[tuple[str, frozenset[str]], ...]] = {}
 
     @classmethod
     def download(cls, langs: list[str], model_dir: str | Path | None = None) -> ApertiumVerifier:
@@ -100,11 +101,17 @@ class ApertiumVerifier:
             self._fst[lang] = hfst.HfstInputStream(str(path)).read()
         return self._fst[lang]
 
-    @lru_cache(maxsize=200_000)  # noqa: B019 - one verifier per process; tokens repeat a lot
     def analyses(self, lang: str, token: str) -> tuple[tuple[str, frozenset[str]], ...]:
-        low = token.replace("I", "ı").replace("İ", "i").lower() if lang != "uz" else token.lower()
-        low = low.translate(_PLAIN)  # 'inkâr' -> 'inkar': the analysers know the plain form
-        return tuple(parse(a[0]) for a in self._analyser(lang).lookup(low))
+        key = (lang, token)
+        if key not in self._cache:
+            low = (
+                token.replace("I", "ı").replace("İ", "i").lower() if lang != "uz" else token.lower()
+            )
+            low = low.translate(_PLAIN)  # 'inkâr' -> 'inkar': the analysers know the plain form
+            if len(self._cache) >= 200_000:  # per-instance cache, bounded
+                self._cache.clear()
+            self._cache[key] = tuple(parse(a[0]) for a in self._analyser(lang).lookup(low))
+        return self._cache[key]
 
     def verify(self, lang: str, hit: Hit, words: Sequence[tuple[WordRule, str]]) -> bool | None:
         """`words`: (rule, matched text token) per expression word."""

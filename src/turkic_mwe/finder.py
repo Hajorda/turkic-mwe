@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
+import warnings
 from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import Protocol
@@ -13,11 +14,26 @@ from .fold import Folded
 from .hit import Hit
 from .languages import get_language
 from .languages.base import SameVoice, WordRule
-from .notation import SLOT, expand
+from .notation import SLOT, expand_checked
 
-# sentence boundary: . ! ? … followed by whitespace, or a line break
-_SENT_END = re.compile(r"(?<=[.!?…])\s+|\n+")
+# sentence boundary: . ! ? … followed by whitespace, or any line break
+_SENT_END = re.compile(r"(?<=[.!?…])\s+|[\n\r\u2028\u2029\x85]+")
 GAP_PENALTY = 0.15
+# Text without sentence punctuation (OCR, scraped pages) would make every hit carry the
+# whole document: a sentence longer than this is cut to a window around the hit.
+MAX_SENTENCE = 600
+WINDOW = 250
+
+
+def _snap(text: str, pos: int, limit: int, *, forward: bool) -> int:
+    """Move `pos` to a whitespace boundary (not into a word), staying within `limit`."""
+    if forward:
+        while pos > limit and not text[pos - 1].isspace():
+            pos -= 1
+    else:
+        while pos < limit and not text[pos].isspace():
+            pos += 1
+    return pos
 
 
 class Verifier(Protocol):
@@ -41,7 +57,7 @@ class Finder:
         *,
         lexicon: str | Path | Iterable[str] | None = None,
         max_gap: int | None = None,
-        min_letters: int = 5,
+        min_letters: int = 4,
         voice: str = "same",
         verifier: Verifier | None = None,
     ):
@@ -53,7 +69,7 @@ class Finder:
         max_gap      other words allowed between expression words (default 1 for two-word
                      expressions, else 2; a '...' slot allows 4)
         min_letters  refuse expressions whose stems have fewer letters in all (they match
-                     too much text); 5 keeps 'göz atmaq'. turkic-idioms mined with 7.
+                     too much text); 4 keeps 'göz atmaq' and 'el atmak'. turkic-idioms mined with 7.
         voice        "same" (default): causative forms are refused ('atmak' does not match
                      'attırdı', 'başı qarışmaq' not 'başını qarışdırmaq'): a causative is
                      usually another idiom. Unambiguous suffixes here; the verifier also uses
@@ -61,6 +77,11 @@ class Finder:
                      PARSEME recall, -1.3 to -1.7 points of precision). Passives always match.
         verifier     optional second stage, e.g. turkic_mwe.verify.ApertiumVerifier()
         """
+        if isinstance(expressions, str):
+            raise TypeError(
+                "expressions must be a list of strings, not one string "
+                f"(did you mean [{expressions!r}]?)"
+            )
         if max_gap is not None and max_gap < 0:
             raise ValueError("max_gap must be >= 0")
         if voice not in ("any", "same"):
@@ -69,11 +90,15 @@ class Finder:
         self.language = get_language(lang, lexicon=lexicon)
         self.verifier = verifier
         self.skipped: dict[str, str] = {}
+        self.truncated: list[str] = []  # expressions with too many notation forms
         patterns: list[Pattern] = []
         seen: set[tuple[object, ...]] = set()
         for expression in dict.fromkeys(e.strip() for e in expressions if e and e.strip()):
             reasons, n_before = [], len(patterns)
-            forms = expand(expression, self.language.or_words) or {expression}
+            forms, cut = expand_checked(expression, self.language.or_words)
+            forms = forms or {expression}
+            if cut:
+                self.truncated.append(expression)
             for form in sorted(forms):
                 words: list[str] = []
                 slots: set[int] = set()
@@ -106,6 +131,19 @@ class Finder:
                 self.skipped[expression] = reasons[0] if reasons else "no usable form"
         self.patterns = patterns
         self._matcher = Matcher(patterns)
+        if self.truncated:
+            warnings.warn(
+                f"{len(self.truncated)} expression(s) have more notation forms than the limit "
+                "and only some were used (see Finder.truncated)",
+                stacklevel=2,
+            )
+        if self.skipped:
+            reasons = sorted(set(self.skipped.values()))
+            warnings.warn(
+                f"{len(self.skipped)} expression(s) were refused ({'; '.join(reasons)}); "
+                "see Finder.skipped for which and why",
+                stacklevel=2,
+            )
 
     def _with_placeholders(self, words: list[str]) -> list[str]:
         """'birinin kapısını çalmak' -> ['kapısını', 'çalmak']: a *leading* placeholder
@@ -145,7 +183,15 @@ class Finder:
                     if k not in best or literal > best[k][0]:
                         best[k] = (literal, hit)
             start = m.end() if m else end
-        return sorted((h for _, h in best.values()), key=lambda h: (h.start, h.end, h.expression))
+        # one occurrence, one hit: of hits for the same expression that share a word, keep the
+        # best ('Göz göz attı': 'göz attı' beats 'Göz … attı')
+        kept: list[Hit] = []
+        for h in sorted(
+            (h for _, h in best.values()), key=lambda h: (-h.score, h.gap_words, h.start)
+        ):
+            if not any(k.expression == h.expression and set(k.spans) & set(h.spans) for k in kept):
+                kept.append(h)
+        return sorted(kept, key=lambda h: (h.start, h.end, h.expression))
 
     def find_iter(self, texts: Iterable[str]) -> Iterator[tuple[int, Hit]]:
         """(text number, hit) for a stream of texts; nothing is kept between texts."""
@@ -161,6 +207,7 @@ class Finder:
         sentence = text[s0:s1].strip()
         s0 += len(text[s0:s1]) - len(text[s0:s1].lstrip())
         s1 = s0 + len(sentence)
+        long_sentence = len(sentence) > MAX_SENTENCE
         out = []
         for pid, idx in self._matcher.find([t.group() for t in toks]):
             p = self.patterns[pid]
@@ -171,13 +218,18 @@ class Finder:
                 if k and idx[k] - idx[k - 1] > 1:
                     parts.append("…")
                 parts.append(text[x:y])
+            h0, h1, shown = s0, s1, sentence
+            if long_sentence:
+                h0 = _snap(text, max(s0, spans[0][0] - WINDOW), s0, forward=True)
+                h1 = _snap(text, min(s1, spans[-1][1] + WINDOW), s1, forward=False)
+                shown = text[h0:h1]
             hit = Hit(
                 expression=p.expression,
                 form=p.form,
                 spans=spans,
                 matched=" ".join(parts),
-                sentence=sentence,
-                sentence_span=(s0, s1),
+                sentence=shown,
+                sentence_span=(h0, h1),
                 gap_words=gap,
                 score=round(max(0.1, 1.0 - GAP_PENALTY * gap), 3),
                 why=tuple(

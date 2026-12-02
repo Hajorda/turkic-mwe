@@ -50,10 +50,10 @@ def test_slot_allows_a_longer_gap():
 
 
 def test_skipped_and_explain():
-    f = Finder("az", ["göz atmaq", "bir göz", "tək"])
-    assert f.skipped == {"bir göz": "only function words", "tək": "one word"}
+    f = Finder("az", ["göz atmaq", "bir bu", "tək"])
+    assert f.skipped == {"bir bu": "only function words", "tək": "one word"}
     assert "no " in f.explain("göz atmaq", "gözlədi")
-    assert "only function words" in f.explain("bir göz", "x")
+    assert "only function words" in f.explain("bir bu", "x")
     assert "Finder('az', 1 expressions" in repr(f)
 
 

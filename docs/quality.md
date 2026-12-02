@@ -1,12 +1,13 @@
 # Quality: what was measured, and how
 
-All numbers are from 2026-12-01, on real text, with the library's defaults (`voice="same"`,
-`min_letters=5`, Turkish with the TDK headword list unless stated). Re-run the measurements
+Numbers are from 2026-12-01 (0.1.0) except recall, re-measured on 2026-12-02 for 0.1.1;
+the parity table is 0.1.0 (Uzbek nouns changed in 0.1.1: stricter, parity not repeated), on real text, with the library's defaults (`voice="same"`,
+`min_letters=4`, Turkish with the TDK headword list unless stated). Re-run the measurements
 with the commands at the end; update this page with the date when rules change.
 
 | | Turkish | Azerbaijani | Uzbek |
 |---|---|---|---|
-| Recall on hand-annotated idioms (PARSEME) | **95.7%** (98.0% lenient) | not measured (no annotated corpus) | not measured |
+| Recall on hand-annotated idioms (PARSEME) | **95.6%** (97.8% lenient) | not measured (no annotated corpus) | not measured |
 | Hits that differ from the old miner, and why | §2 | §2 | §2 |
 | Golden sentences (must / must-not match) | 22 | 25 | 21 |
 | Optional morphology check: rejections correct | ~22/30 | ~13/30 (not recommended) | ~22/30 |
@@ -24,7 +25,7 @@ annotated words are inside one hit (strict) or at least the verb is (lenient).
 |---|---|---|
 | first version (old miner's rules) | 94.7% | 97.0% |
 | + verb endings found from the misses | 96.4% | 98.7% |
-| **default** (`voice="same"`, causatives refused) | **95.7%** | **98.0%** |
+| **default** (`voice="same"`, causatives refused; 0.1.1) | **95.6%** | **97.8%** |
 | default, **without** a headword list | 95.6% | 97.8% |
 
 The misses showed endings the old rules lacked: negative present (*vermiyor*), the *-sin*

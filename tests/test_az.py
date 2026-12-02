@@ -61,7 +61,7 @@ def test_key_removes_apostrophes_and_hyphens():
 
 
 def test_compile_refuses_unspecific_forms():
-    assert AZ.compile(["bir", "göz"]).reason == "only function words"
+    assert AZ.compile(["bir", "bu"]).reason == "only function words"
     assert AZ.compile(["göz", "atmaq"], min_letters=7).reason == "too short to be specific"
     assert AZ.compile(["göz", "atmaq"], min_letters=5).rules is not None
     assert AZ.compile(["göz"]).reason == "one word"

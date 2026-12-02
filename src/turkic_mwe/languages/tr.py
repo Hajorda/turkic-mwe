@@ -54,6 +54,14 @@ _VERB_END = re.compile(
     r"m[ıiuü]yor|s[ıiuü]n|[ae]m[ıiuü]yor|y[ae]m[ıiuü]yor|y[ae]m[ae]"  # vermiyor, versin, alamıyor
     r")"
 )
+# what may follow a verb ending: person, plural, question, relative/participle and case endings
+_VERB_TAIL = (
+    r"(?:l[ae]r|[ıiuü]?[mnzk]|[ıiuü]?n[ıiuü]z|[ıiuü]?m[ıiuü]z|s[ıiuü]n|d[ıiuü]r|t[ıiuü]r|"
+    r"[ıiuü]|[ae]|[dt][ae]n?|l[ae]|y[ae]|[ıiuü]n|n[ıiuü]n|k[ıi]|s[ıi]|y[ıiuü]|m[ıiuü]|y[ıiuü]z|"
+    r"ys[ae]|s[ae]|[dt][ıiuü]|m[ıiuü]ş|ğ[ıiuü]?|c[ae]ğ?|[ıiuü]ml[ae]r|[ıiuü]r|[ae]r|m[ae]z|m[ae]|"
+    r"[ae]bil|[ıiuü]yor|k[ae]n|l[ıi]|m[ae]k|y[ae]c[ae]ğ?|[ae]c[ae]ğ?|y[ıiuü]p|[ıiuü]p|d[ae]){0,6}$"
+)
+_VERB_FULL = re.compile(_VERB_END.pattern + _VERB_TAIL)
 _NOUN_END = re.compile(
     r"^(?:l[ae]r)?"
     r"(?:[ıiuü]m|[ıiuü]n|[ıiuü]|s[ıiuü]|[ıiuü]m[ıiuü]z|[ıiuü]n[ıiuü]z|l[ae]r[ıi]|m|n|"
@@ -211,12 +219,10 @@ class TurkishRule(WordRule):
                     return True
             elif not rest:
                 return True
-            if self._kind == "verb" and len(s) > SHORT:
-                return True
             cons_ok = _CONS_OK_VERB if self._kind == "verb" else _CONS_OK_NOUN
             if s[-1] not in VOWELS and rest[0] not in VOWELS and not cons_ok.match(rest):
                 continue
-            if self._kind == "verb" and _VERB_END.match(rest):
+            if self._kind == "verb" and _VERB_FULL.match(rest):
                 m = _PAST.match(rest)
                 if m and not _AFTER_PAST.match(rest[m.end() :]):
                     continue
@@ -311,7 +317,7 @@ class Turkish(Language):
 
     def key(self, expression: str) -> str:
         s = self.fold(expression).text
-        s = re.sub(r"['’‘ʼʻ`´]", "", s)
+        s = re.sub(r"['’‘ʼʻ`´]", " ", s)  # text splits at an apostrophe too ('Allah'a')
         return " ".join(re.sub(r"[^\w…]", " ", s).split())
 
     def skippable(self, word: str) -> bool:
@@ -323,6 +329,9 @@ class Turkish(Language):
         rules = [word_rule(w, i == len(words) - 1, self.lexicon) for i, w in enumerate(words)]
         if any(r is None for r in rules):
             return Compiled(None, "a word too short to match")
-        if sum(len(w) for w in words) < min_letters:
+        # letters of the stems, as in az and uz (the infinitive ending is not counted)
+        last = words[-1]
+        letters = sum(len(w) for w in words) - (3 if last.endswith(("mak", "mek")) else 0)
+        if letters < min_letters:
             return Compiled(None, "too short to be specific")
         return Compiled(tuple(r for r in rules if r is not None))

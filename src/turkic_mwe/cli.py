@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import warnings
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -34,14 +35,21 @@ def _finder(args: argparse.Namespace) -> Finder:
         exprs += load_expressions(args.expressions)
     if not exprs:
         sys.exit("give expressions with -e EXPR (repeatable) or --expressions FILE")
-    f = Finder(
-        args.lang,
-        exprs,
-        lexicon=args.lexicon,
-        max_gap=args.max_gap,
-        min_letters=args.min_letters,
-        voice=args.voice,
-    )
+    with warnings.catch_warnings():  # the notes below say the same
+        warnings.simplefilter("ignore")
+        f = Finder(
+            args.lang,
+            exprs,
+            lexicon=args.lexicon,
+            max_gap=args.max_gap,
+            min_letters=args.min_letters,
+            voice=args.voice,
+        )
+    if f.truncated:
+        print(
+            f"note: {len(f.truncated)} expression(s) had too many forms; some unused",
+            file=sys.stderr,
+        )
     if f.skipped:
         print(
             f"note: {len(f.skipped)} expression(s) skipped, e.g. {next(iter(f.skipped.items()))}",
@@ -56,7 +64,7 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--expressions", help="file: .txt (one per line), .jsonl or .csv")
     p.add_argument("--lexicon", help="Turkish headword list (one word per line)")
     p.add_argument("--max-gap", type=int)
-    p.add_argument("--min-letters", type=int, default=5)
+    p.add_argument("--min-letters", type=int, default=4)
     p.add_argument(
         "--voice",
         choices=["same", "any"],

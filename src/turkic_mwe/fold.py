@@ -18,6 +18,25 @@ from dataclasses import dataclass
 # a base character followed by any combining marks (U+0300-U+036F)
 _CLUSTER = re.compile(r".[̀-ͯ]*", re.DOTALL)
 
+# Invisible characters that web text puts *inside* words (soft hyphen, zero-width space and
+# joiners, bidi marks, word joiner, BOM): they carry no letter, so folding drops them. The
+# word is then one token and spans still cover the original characters.
+INVISIBLE = frozenset(
+    [
+        0xAD,
+        0x200B,
+        0x200C,
+        0x200D,
+        0x200E,
+        0x200F,
+        0x2060,
+        0xFEFF,
+        0x061C,
+        *range(0x202A, 0x202F),
+        *range(0x2066, 0x206A),
+    ]
+)
+
 # (cluster in NFC, original text, cluster start) -> replacement (may be "" or several chars)
 CharFold = Callable[[str, str, int], str]
 
@@ -42,7 +61,12 @@ def fold(text: str, char_fold: CharFold) -> Folded:
     for m in _CLUSTER.finditer(text):
         cluster = m.group()
         nfc = unicodedata.normalize("NFC", cluster) if len(cluster) > 1 else cluster
-        rep = char_fold(nfc, text, m.start())
+        if len(nfc) == 1 and ord(nfc) in INVISIBLE:
+            rep = ""
+        else:
+            if "\uff01" <= nfc[0] <= "\uff5e":  # fullwidth Latin letters and digits
+                nfc = unicodedata.normalize("NFKC", nfc)
+            rep = char_fold(nfc, text, m.start())
         out.append(rep)
         starts.extend([m.start()] * len(rep))
         ends.extend([m.end()] * len(rep))

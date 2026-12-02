@@ -144,24 +144,77 @@ _NOMINAL = re.compile(
 )
 
 
-class WholeRule(WordRule):
-    """A short word: the word itself + noun endings only."""
+# endings after a noun: plural, possessive, case (-ga after most letters, -ka after k, -qa
+# after q), copula and adverb endings
+_NOUN_TAIL = re.compile(
+    r"^(?:lar)?(?:im|ing|imiz|ingiz|i|si|lari)?(?:lar)?"
+    r"(?:ga|ka|qa|da|dan|ni|ning|niki|dagi|day|dek|cha|gacha|dir|mi|ku|gina)?$"
+)
+# endings that may already be on the dictionary word ('ko'zi', 'yuragini'): the bare stem is
+# tried too, so 'ko'zim', 'ko'zlari' match
+_STRIP = ("ining", "ini", "ning", "ni", "si", "i", "ga", "ka", "qa", "da", "dan", "lari", "lar")
+
+
+def _noun_tail_ok(last: str, tail: str) -> bool:
+    """A noun ending, with the right dative letter for the letter it follows."""
+    if not _NOUN_TAIL.match(tail):
+        return False
+    if tail.endswith(("ka", "qa", "ga")):
+        prev = (tail[:-2] or last)[-1]
+        return prev == tail[-2] if prev in "kq" else tail.endswith("ga")
+    return True
+
+
+def _noun_stems(word: str) -> set[str]:
+    """Stems a noun may show: yurak -> yurag(i), ko'ngil -> ko'ngl(i), oq -> og'(i), and the
+    word without an ending it already carries (ko'zi -> ko'z)."""
+    bases, todo = {word}, [word]
+    while todo:  # 'og'ziga' -> 'og'zi' -> 'og'z'
+        w = todo.pop()
+        for suf in _STRIP:
+            if w.endswith(suf) and len(w) - len(suf) >= 3 and w[: -len(suf)] not in bases:
+                bases.add(w[: -len(suf)])
+                todo.append(w[: -len(suf)])
+    out = set(bases)
+    for w in bases:
+        if w[-1:] == "k":
+            out.add(w[:-1] + "g")
+        if w[-1:] == "q":
+            out.add(w[:-1] + "g'")
+        if len(w) >= 5 and w[-2] in "iu" and w[-1] not in "aeiou'":
+            out.add(w[:-2] + w[-1])
+    return out
+
+
+class NounRule(WordRule):
+    """A noun: the word (or its softened/contracted stem) + noun endings, nothing else."""
 
     def __init__(self, word: str):
         self.word = word
+        self.stems = _noun_stems(word)
 
     @property
     def prefixes(self) -> frozenset[str]:
-        return index_prefixes({self.word})
+        return index_prefixes(self.stems)
 
     def matches(self, token: str) -> bool:
-        return token.startswith(self.word) and bool(_NOMINAL.match(token[len(self.word) :]))
+        return any(
+            token.startswith(s) and _noun_tail_ok(s[-1:], token[len(s) :]) for s in self.stems
+        )
 
     def describe(self) -> str:
-        return f"word '{self.word}' + noun endings"
+        return f"noun '{self.word}' + noun endings"
+
+    def lemma_ok(self, lemma: str) -> bool:
+        return lemma.startswith(self.word) or self.word.startswith(lemma)
+
+
+WholeRule = NounRule  # kept for old imports
 
 
 class PrefixRule(WordRule):
+    """A verb stem followed by an ending."""
+
     def __init__(self, stem: str):
         self.stem = stem
 
@@ -230,12 +283,12 @@ def word_rules(words: list[str]) -> tuple[list[WordRule], list[str]]:
         elif i == len(words) - 1 and i > 0 and w.endswith(("di", "ti")) and len(w) >= 5:
             stem = w[:-2]
             rules.append(VerbRule(stem))
-        elif len(w) <= 4:
-            stem = w
-            rules.append(WholeRule(w))
+        elif i == len(words) - 1 and i > 0 and w.endswith(("ar", "ir", "ur")) and len(w) >= 5:
+            stem = w[:-2]  # aorist 'kesar' ~ 'kesadi', 'kesmoqda'
+            rules.append(VerbRule(stem))
         else:
-            stem = w[: len(w) - (1 if len(w) <= 6 else 2)]
-            rules.append(PrefixRule(stem))
+            stem = w
+            rules.append(NounRule(w))
         bare.append(stem)
     return rules, bare
 

@@ -5,6 +5,35 @@ versions follow [Semantic Versioning](https://semver.org/) (0.x: the API may sti
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
+Fixes from an independent review. Hits can change: some false matches are gone and a few
+spellings now match that did not.
+
+### Fixed
+- Turkish: a long verb stem no longer accepts any ending (*Para kazanqwerty* is not a form
+  of *para kazanmak*); endings must be known ones. PARSEME recall 95.6% strict (was 95.7%).
+- Notation: `kafa (veya baş) tutmak` can replace the first word; `a/ b/ c` with three or more
+  alternatives; combination limits are larger and a cut is reported (`Finder.truncated`,
+  a warning) instead of silent.
+- Azerbaijani: *-asan/-əsən/-müsən* endings; *baş*, *göz*, *əl* are no longer "function
+  words" (*baş vermək* was refused).
+- Uzbek: nouns match the whole word plus noun endings, not a truncated prefix (*Kitobxon*,
+  *Yuradi*, *Boshqa* no longer match *kitob*, *yurak*, *bosh*); possessive forms still match.
+- Text: soft hyphens, zero-width and bidi characters inside words; fullwidth letters;
+  apostrophes in Turkish; sentences split at line breaks; very long sentences are cut to a
+  window around the hit; one expression no longer gives overlapping duplicate hits.
+- `Finder("az", "göz atmaq")` (a string instead of a list) raises `TypeError`; refused
+  expressions give a warning.
+- `min_letters` counts stem letters in all languages; default 4 (was 5).
+- Verifier: per-instance bounded cache; the docstring says a hit can be confirmed by the
+  words the analyser knows.
+
+### Known limits
+- *Yol alarmı* (alarm + possessive) still matches *yol almak*: the verifier can reject it.
+- Parity numbers in docs/quality.md are from 0.1.0 (the old miners they compare with were
+  replaced in turkic-idioms by this library).
+
 ## [0.1.0] - 2026-12-01
 
 First release (alpha). Turkish, Azerbaijani and Uzbek; language packs not yet reviewed by

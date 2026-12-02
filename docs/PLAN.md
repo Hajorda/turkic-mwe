@@ -226,7 +226,7 @@ Total to 0.1.0 (tr, az, uz): about 7–9 working days, plus native checks.
   inside an expression it stays literal (the parity check showed *dünya birinin olmak* ->
   "dünya … olmak" matching *Dünya Şampiyonu olduğuna*).
 - **Specificity:** turkic-idioms refused expressions with fewer than 7 stem letters, so it
-  never mined *göz atmaq*. Here it is a parameter (`min_letters`, default 5).
+  never mined *göz atmaq*. Here it is a parameter (`min_letters`, default 4).
 - **Azerbaijani short verbs:** stems of ≤ 3 letters need a real verb ending; verb-derived
   nouns are rejected. This removed the old miner's main false-match class (*gəlinlik*).
 - **Tiny words:** Turkish one-letter words (*o*, *a*) inside proverbs become an allowed gap

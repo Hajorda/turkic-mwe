@@ -92,7 +92,11 @@ class Matcher:
     def rule_ids(self, token: str) -> frozenset[int]:
         r = self.cache.get(token)
         if r is None:
-            cands = {*self.prefix.get(token[:3], ()), *self.prefix.get(token[:2], ())}
+            cands = {
+                *self.prefix.get(token[:3], ()),
+                *self.prefix.get(token[:2], ()),
+                *self.prefix.get(token[:1], ()),
+            }
             r = frozenset(w for w in cands if self.rules[w].matches(token))
             if len(self.cache) >= CACHE_MAX:
                 self.cache.clear()

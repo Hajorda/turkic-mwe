@@ -168,9 +168,6 @@ FUNCTION_WORDS = frozenset(
         "sal",
         "çıx",
         "düş",
-        "baş",
-        "göz",
-        "əl",
     }
 )
 
@@ -195,7 +192,8 @@ _VERB_START = re.compile(
     r"m[ıiuü]ş|s[aə]|y[ıiuü]r|y[ıiuü]b|y[aə]|[ıiuü]l|[ıiuü]n|d[ıiuü]r|t[ıiuü]r|[ıiuü]ş|"
     r"[ıiuü]m|[ıiuü]z|q|k|t$|"
     r"[aə]$|[aə]l[aə]r|[aə]s[ıi]|[aə]m|s[ıiuü]n|y[aə]l[ıi]|"  # optative, -sın, -ası, -yalı
-    r"[aə][qk]$|[aə]c[aə]|m[ıiuü]r)"  # 1pl optative, future (-acağam, -əcəm), -mır
+    # 1pl optative, future (-acağam, -əcəm), -mır, -asan/-müsən
+    r"[aə][qk]$|[aə]c[aə]|m[ıiuü]r|[aə]s[aə]n|[aə]s[ıi]n|m[ıiuü]s[aə]n|m[aə]s[aə]n)"
 )
 # a noun made from the verb ('gəlinlik', 'satıcı'): not a form of the verb
 _VERB_DERIVED = re.compile(r"l[ıiuü][qk]|ç[ıiuü]$|ç[ıiuü]l")
