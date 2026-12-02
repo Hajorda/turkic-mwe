@@ -42,6 +42,7 @@ def _finder(args: argparse.Namespace) -> Finder:
             exprs,
             lexicon=args.lexicon,
             max_gap=args.max_gap,
+            two_word_gap=args.two_word_gap,
             min_letters=args.min_letters,
             voice=args.voice,
         )
@@ -64,6 +65,7 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--expressions", help="file: .txt (one per line), .jsonl or .csv")
     p.add_argument("--lexicon", help="Turkish headword list (one word per line)")
     p.add_argument("--max-gap", type=int)
+    p.add_argument("--two-word-gap", type=int, help="gap for two-word expressions only")
     p.add_argument("--min-letters", type=int, default=4)
     p.add_argument(
         "--voice",

@@ -86,6 +86,22 @@ passives were allowed again. Limit: causatives in *-Ir/-Ar* (*geçir-*, *qaldır
 *çıxar-*, *kaçır-*) look like the aorist and are left to the morphology check, which tags
 them (`caus`); the golden files keep *ele geçmek* ~ *ele geçirdi* as a known error.
 
+## 3b. Gap inside two-word expressions
+
+A two-word idiom with one stray word between its words is mostly not the idiom (*at gibi* in
+"At olabileceği **gibi** bir ayı", *göz kesilmek* in "göz ağrınızın kesildiğini"). Of 25
+random Turkish web hits with a gap of one word, about 20 were wrong; the 25 with a gap of two
+were all wrong. `Finder(two_word_gap=...)` sets the gap for two-word expressions only
+(2026-12-02, PARSEME-TR, 2,500 uses of two-word idioms, strict):
+
+| two-word gap | recall, two-word idioms | recall, all |
+|---|---|---|
+| 1 (library default) | 95.9% | 96.0% |
+| 0 | 93.9% | 94.0% |
+
+The default stays 1 (recall); turkic-idioms mines with 0 (precision: plenty of text, and
+false sentences become training items).
+
 ## 4. Turkish without a headword list
 
 Without `lexicon=`, inflected dictionary words (*gözüne*) are split by a suffix heuristic.

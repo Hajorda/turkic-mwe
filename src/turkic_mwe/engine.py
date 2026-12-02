@@ -35,10 +35,13 @@ def gaps_for(
     slots_before: set[int],
     max_gap: int | None,
     skipped_before: dict[int, int] | None = None,
+    two_word_gap: int | None = None,
 ) -> tuple[int, ...]:
     """Other words allowed before each word after the first: the base gap, a slot's gap where
     the dictionary has '...', plus one per tiny word left out there (Turkish 'o', 'a')."""
     base = (1 if n_words == 2 else DEFAULT_GAP) if max_gap is None else max_gap
+    if n_words == 2 and two_word_gap is not None:
+        base = two_word_gap
     extra = skipped_before or {}
     return tuple(
         max(base, SLOT_GAP) if k + 1 in slots_before else base + extra.get(k + 1, 0)

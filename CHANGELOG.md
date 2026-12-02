@@ -5,6 +5,16 @@ versions follow [Semantic Versioning](https://semver.org/) (0.x: the API may sti
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-02
+
+### Added
+- `Finder(two_word_gap=...)` and CLI `--two-word-gap`: words allowed *inside two-word
+  expressions only*. `0` requires the two words to be next to each other. Default unchanged
+  (1). Found in turkic-idioms web text: *at gibi* matched "At olabileceği gibi bir ayı da
+  olabilir", *göz kesilmek* matched "göz ağrınızın kesildiğini"; about 4 in 5 sampled gap-1
+  hits of Turkish two-word idioms were not the idiom. PARSEME-TR strict recall on two-word
+  idioms: 95.9% (gap 1, default) → 93.9% (gap 0).
+
 ## [0.1.1] - 2026-12-02
 
 Fixes from an independent review. Hits can change: some false matches are gone and a few

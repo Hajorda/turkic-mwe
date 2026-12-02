@@ -57,6 +57,7 @@ class Finder:
         *,
         lexicon: str | Path | Iterable[str] | None = None,
         max_gap: int | None = None,
+        two_word_gap: int | None = None,
         min_letters: int = 4,
         voice: str = "same",
         verifier: Verifier | None = None,
@@ -68,6 +69,11 @@ class Finder:
         lexicon      Turkish only: headword file or iterable (see languages.tr)
         max_gap      other words allowed between expression words (default 1 for two-word
                      expressions, else 2; a '...' slot allows 4)
+        two_word_gap other words allowed inside two-word expressions only (overrides max_gap
+                     for them). 0 = the two words must be next to each other: a two-word
+                     idiom with one stray word between ('göz ... kesildiğini' in 'göz
+                     ağrınızın kesildiğini') is mostly not the idiom; +0.5 to +2 points of
+                     recall are traded for far fewer false hits (docs/quality.md)
         min_letters  refuse expressions whose stems have fewer letters in all (they match
                      too much text); 4 keeps 'göz atmaq' and 'el atmak'. turkic-idioms mined with 7.
         voice        "same" (default): causative forms are refused ('atmak' does not match
@@ -84,6 +90,8 @@ class Finder:
             )
         if max_gap is not None and max_gap < 0:
             raise ValueError("max_gap must be >= 0")
+        if two_word_gap is not None and two_word_gap < 0:
+            raise ValueError("two_word_gap must be >= 0")
         if voice not in ("any", "same"):
             raise ValueError('voice must be "any" or "same"')
         self.lang = lang
@@ -122,7 +130,7 @@ class Finder:
                 change = self.language.voice_change
                 if voice == "same" and change is not None:
                     rules = tuple(SameVoice(r, change) if r.kind == "verb" else r for r in rules)
-                gaps = gaps_for(len(words), slots, max_gap, skipped_before)
+                gaps = gaps_for(len(words), slots, max_gap, skipped_before, two_word_gap)
                 sig = (expression, tuple(words), gaps)
                 if sig not in seen:
                     seen.add(sig)
